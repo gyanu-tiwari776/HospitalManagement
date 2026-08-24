@@ -1,0 +1,472 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site.master.cs" Inherits="HospitalManagement.SiteMaster" %>
+
+<!DOCTYPE html>
+<html lang="en">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%: Page.Title %> - CarePulse Enterprise</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;550;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" />
+
+    <style>
+        :root {
+            --canvas-bg: #f8fafc;
+            --primary-teal: #00796b;
+            --dark-teal: #004d40;
+            --cyan-accent: #4dd0e1;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --panel-white: #ffffff;
+            --primary-bg: #0c1b19;       
+            --cyan-highlight: #4dd0e1;    
+        }
+
+        html, body {
+            margin: 0; padding: 0; width: 100%; min-height: 100vh;
+            background-color: var(--canvas-bg); font-family: 'Poppins', sans-serif;
+            color: var(--text-dark); scroll-behavior: smooth;
+        }
+
+        form { 
+            width: 100%; margin: 0; padding: 0; 
+            display: flex; flex-direction: column; min-height: 100vh; 
+        }
+
+        /* 👑 1. Master Header Sticky Container Panel */
+        .sticky-header-wrapper {
+            position: sticky !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            z-index: 1050 !important;
+            width: 100% !important;
+            display: flex !important;
+            flex-direction: column !important;
+            box-shadow: 0 4px 25px rgba(0, 77, 64, 0.05) !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background-color: #ffffff !important;
+        }
+
+        /* 👑 2. टॉप इंफो स्ट्रिप लेआउट */
+        .hms-top-infostrip {
+            background-color: var(--dark-teal) !important;
+            color: #ccfffa;
+            font-size: 12.5px;
+            font-weight: 500;
+            padding: 8px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(77, 208, 225, 0.15);
+            width: 100% !important;
+            margin: 0 !important;
+            box-sizing: border-box;
+        }
+        .infostrip-left, .infostrip-right { display: flex; align-items: center; gap: 20px; }
+        .infostrip-item { display: flex; align-items: center; gap: 6px; }
+        .infostrip-item i { color: var(--cyan-accent); }
+
+        .top-ambulance-btn {
+            background-color: #ffffff; color: var(--primary-teal) !important; text-decoration: none; padding: 5px 16px;
+            border-radius: 20px; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); text-transform: uppercase; margin-left: 10px;
+        }
+        .top-ambulance-btn i { color: var(--primary-teal) !important; transition: all 0.3s ease; }
+        .top-ambulance-btn:hover { background-color: var(--cyan-accent); color: var(--dark-teal) !important; transform: translateY(-2px); }
+        .top-ambulance-btn:hover i { color: var(--dark-teal) !important; }
+
+        /* 👑 3. मेन हेडर सेटिंग्स (STRICT OVERRIDE) */
+        .hms-header {
+            background-color: rgba(255, 255, 255, 0.96) !important; 
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid #e2e8f0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+            border-radius: 0 !important;
+            box-sizing: border-box !important;
+        }
+
+        .nav-container {
+            width: 100%; max-width: 1440px; margin: 0 auto; display: flex; align-items: center; padding: 14px 40px; box-sizing: border-box; gap: 25px;
+        }
+
+        .logo-area { display: flex; align-items: center; gap: 12px; text-decoration: none; font-size: 25px; font-weight: 800; color: var(--dark-teal); letter-spacing: -0.5px; transition: all 0.3s ease; flex-shrink: 0; }
+        .logo-badge-icon { background: linear-gradient(135deg, var(--primary-teal), var(--cyan-accent)); color: white; width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 4px 12px rgba(0, 121, 107, 0.2); }
+        .logo-area:hover .logo-badge-icon { transform: scale(1.1) rotate(360deg) !important; filter: brightness(1.2); }
+        .logo-area span { color: var(--primary-teal); font-weight: 500; }
+
+        .hms-search-middle { width: 190px !important; position: relative; flex-shrink: 0 !important; transition: all 0.3s ease; }
+        .search-input-wrapper { position: relative; width: 100%; }
+        .search-control-input { width: 100%; padding: 8px 12px 8px 36px; background-color: #f1f5f9; border: 1.5px solid #cbd5e1; border-radius: 24px; font-size: 12.5px; font-weight: 500; color: var(--text-dark); transition: all 0.4s ease; }
+        .search-control-input:focus { background-color: #ffffff; border-color: var(--primary-teal); width: 240px; outline: none; }
+        .search-icon-lens { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 12px; pointer-events: none; }
+
+        .nav-actions-wrapper { display: flex; align-items: center; gap: 15px; flex-shrink: 0; margin-left: auto; }
+        .nav-menu { display: flex; gap: 8px; list-style: none; margin: 0; padding: 0; align-items: center; }
+        .nav-item-wrapper { position: relative; }
+        
+        .nav-link { color: #00796b; text-decoration: none; font-weight: 600; font-size: 13.5px; padding: 8px 16px; border-radius: 20px; display: inline-flex; align-items: center; gap: 7px; background-color: #f0fdf4; border: 1px solid rgba(0, 121, 107, 0.18); transition: all 0.3s ease; }
+        .nav-link:hover { background-color: var(--primary-teal); color: #ffffff !important; transform: translateY(-1px); }
+
+        .dropdown-menu-box { display: none; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); background-color: var(--panel-white); min-width: 260px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); border-radius: 12px; border: 1px solid #e2e8f0; padding: 10px 0; z-index: 1050; margin-top: 5px; }
+        .dropdown-menu-box a { color: var(--text-dark); padding: 11px 20px; text-decoration: none; display: block; font-size: 14px; font-weight: 500; transition: all 0.2s ease; }
+        .dropdown-menu-box a:hover { background-color: rgba(0, 121, 107, 0.05); color: var(--primary-teal); padding-left: 25px; }
+        .nav-item:hover .dropdown-menu-box { display: block; }
+
+        .status-sync-badge { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--primary-teal); background: rgba(0, 121, 107, 0.05); padding: 6px 14px; border-radius: 30px; border: 1px solid rgba(0, 121, 107, 0.12); }
+        .sync-dot { width: 8px; height: 8px; background-color: #10b981; border-radius: 50%; box-shadow: 0 0 8px #10b981; animation: sync-pulse 2s infinite; }
+
+        .btn-teal-solid { background: linear-gradient(135deg, var(--primary-teal), var(--dark-teal)); color: white !important; width: 125px; padding: 10px 0; border-radius: 30px; text-decoration: none; font-weight: 600; font-size: 13.5px; border: none; box-shadow: 0 4px 14px rgba(0, 121, 107, 0.22); display: inline-flex; align-items: center; justify-content: center; gap: 7px; flex-shrink: 0; }
+        .btn-logout-trigger { color: #dc2626; background: rgba(220, 38, 38, 0.05); border: 1px solid rgba(220, 38, 38, 0.15); padding: 8px 16px; border-radius: 20px; text-decoration: none; font-size: 13px; font-weight: 600; }
+
+        /* 🛠️ Workspace & Layout Correction for Admin Panels */
+        .workspace-wrapper { 
+            display: flex !important;
+            flex-direction: row !important;
+            width: 100% !important;
+            min-height: calc(100vh - 120px) !important;
+            box-sizing: border-box !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            margin-top: 0 !important;
+        }
+
+        .sidebar-embedded { 
+            width: 260px !important;
+            min-width: 260px !important;
+            background-color: var(--primary-bg); 
+            color: white; 
+            padding: 15px 0; 
+            box-sizing: border-box; 
+            border-right: 1px solid rgba(0, 121, 107, 0.15); 
+            flex-shrink: 0 !important;
+        }
+
+        .sidebar-embedded .menu-item { padding: 13px 25px; display: flex; align-items: center; gap: 15px; color: #94a3b8; text-decoration: none; font-weight: 500; transition: all 0.3s ease; font-size: 14.5px; }
+        .sidebar-embedded .menu-item:hover { background: rgba(0, 121, 107, 0.08); color: #ffffff; padding-left: 28px; }
+
+        .main-body-container { 
+            flex: 1 !important;
+            box-sizing: border-box !important; 
+            background-color: var(--canvas-bg); 
+            padding: 30px !important;
+            width: calc(100% - 260px) !important;
+            min-width: 0 !important;
+            overflow-x: hidden !important;
+        }
+        
+        .hms-footer { background-color: #0c1b19; color: #e2e8f0; padding: 60px 40px 30px 40px; border-top: 4px solid var(--primary-teal); width: 100%; box-sizing: border-box; margin-top: auto; }
+        .footer-inner-grid { max-width: 1440px; margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr 1.5fr; gap: 60px; padding-bottom: 40px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+        .footer-col h4 { color: white; font-size: 17px; font-weight: 700; margin: 0 0 25px 0; position: relative; padding-bottom: 10px; }
+        .footer-col h4::after { content: ''; position: absolute; left: 0; bottom: 0; width: 35px; height: 3px; background: var(--cyan-accent); border-radius: 2px; }
+        .footer-col p { font-size: 13.5px; line-height: 1.7; color: #94a3b8; margin: 0; }
+        .footer-links-tray { list-style: none; padding: 0; margin: 0; }
+        .footer-links-tray li { margin-bottom: 12px; }
+        .footer-links-tray a { color: #94a3b8; text-decoration: none; font-size: 13.5px; transition: all 0.3s ease; display: inline-flex; align-items: center; gap: 10px; }
+        .footer-links-tray a:hover { color: var(--cyan-accent); padding-left: 5px; }
+
+        .footer-copyright-strip { max-width: 1440px; margin: 0 auto; padding-top: 25px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #64748b; }
+
+        @media (max-width: 1024px) { 
+            .workspace-wrapper { flex-direction: column; margin-top: 0 !important; }
+            .sidebar-embedded { display: none; }
+            .footer-inner-grid { grid-template-columns: 1fr 1fr; gap: 40px; } 
+            .hms-search-middle { display: none; }
+        }
+    </style>
+    <asp:ContentPlaceHolder ID="HeadContent" runat="server"></asp:ContentPlaceHolder>
+</head>
+<body>
+    <form id="form1" runat="server">
+        
+        <div class="sticky-header-wrapper">
+            <div class="hms-top-infostrip">
+                <div class="infostrip-left">
+                    <div class="infostrip-item"><i class="fa-solid fa-map-location-dot"></i> Plot 12, Sec 62, Noida, UP, India</div>
+                    <div class="infostrip-item"><i class="fa-solid fa-clock"></i> Emergency Desk Open 24/7</div>
+                </div>
+                <div class="infostrip-right">
+                    <div class="infostrip-item"><i class="fa-solid fa-phone-volume"></i> +91 (120) 444-5566</div>
+                    <div class="infostrip-item"><i class="fa-solid fa-envelope"></i> support@carepulse.com</div>
+                    <a href="<%= ResolveUrl("~/MyProject/UI_Public/Home.aspx#ambulance-section") %>" class="top-ambulance-btn">
+                        <i class="fa-solid fa-truck-medical fa-beat-fade"></i> Call Ambulance
+                    </a>
+                </div>
+            </div>
+            
+            <header class="hms-header">
+                <div class="nav-container">
+                    <a href="~/MyProject/UI_Public/Home.aspx" runat="server" class="logo-area">
+                        <div class="logo-badge-icon"><i class="fa-solid fa-house-medical-circle-check"></i></div>
+                        Care<span>Pulse</span>
+                    </a>
+
+                    <div class="hms-search-middle">
+                        <div class="search-input-wrapper">
+                            <input type="text" class="search-control-input" placeholder="Search specialities..." list="specialityOptions" onchange="handleSearchSelection(this)" autocomplete="off" />
+                            <i class="fa-solid fa-magnifying-glass search-icon-lens"></i>
+                            <datalist id="specialityOptions">
+                                <option value="Cardiology"></option>
+                                <option value="Pediatrics"></option>
+                                <option value="Neurology"></option>
+                                <option value="Orthopedics"></option>
+                                <option value="General Medicine"></option>
+                                <option value="Dermatology"></option>
+                            </datalist>
+                        </div>
+                    </div>
+
+                    <div class="nav-actions-wrapper">
+                        <asp:PlaceHolder ID="phGuestNav" runat="server">
+                            <ul class="nav-menu">
+                                <li class="nav-item-wrapper"><a href="~/MyProject/UI_Public/Home.aspx" runat="server" class="nav-link"><i class="fa-solid fa-hotel"></i> Home Overview</a></li>
+                                <li class="nav-item-wrapper"><a href="~/MyProject/UI_Public/Specialities.aspx" runat="server" class="nav-link"><i class="fa-solid fa-stethoscope"></i> Specialities</a></li>
+                                <li class="nav-item-wrapper"><a href="~/MyProject/UI_Public/Contact.aspx" runat="server" class="nav-link"><i class="fa-solid fa-headset"></i> Contact</a></li>
+                            </ul>
+                            <div style="display: flex; gap: 12px; align-items: center;">
+                                <div style="display: inline-block; position: relative;" class="dashboard-dropdown">
+                                    <a href="#" onclick="toggleDashboardMenu(event)" style="background: #00695c; color: white; padding: 10px 22px; border-radius: 30px; text-decoration: none; font-weight: 600; font-size: 13.5px; font-family: 'Inter', sans-serif; box-shadow: 0 4px 12px rgba(0, 105, 92, 0.2); display: inline-flex; align-items: center; gap: 7px;">
+                                        <i class="fa-solid fa-chart-line"></i> Dashboard ▼
+                                    </a>
+                                    <div id="dashboardMenu" style="display: none; position: absolute; top: 130%; right: 0; background: #ffffff; min-width: 200px; box-shadow: 0px 10px 25px rgba(0,0,0,0.15); border-radius: 12px; z-index: 1000; overflow: hidden; border: 1px solid #e2e8f0; font-family: 'Inter', sans-serif;">
+                                        <a href="Login.aspx" style="display: block; padding: 12px 18px; color: #00332c; text-decoration: none; font-weight: 600; border-bottom: 1px solid #f1f5f9;" onmouseover="this.style.backgroundColor='#e0f2f1'" onmouseout="this.style.backgroundColor='transparent'">👨‍💼 Admin</a>
+                                        <a href="Login.aspx" style="display: block; padding: 12px 18px; color: #00332c; text-decoration: none; font-weight: 600; border-bottom: 1px solid #f1f5f9;" onmouseover="this.style.backgroundColor='#e0f2f1'" onmouseout="this.style.backgroundColor='transparent'">🩺 Doctor</a>
+                                        <a href="Login.aspx" style="display: block; padding: 12px 18px; color: #00332c; text-decoration: none; font-weight: 600; border-bottom: 1px solid #f1f5f9;" onmouseover="this.style.backgroundColor='#e0f2f1'" onmouseout="this.style.backgroundColor='transparent'">👩‍⚕️ Nurse</a>
+                                        <a href="Login.aspx" style="display: block; padding: 12px 18px; color: #00332c; text-decoration: none; font-weight: 600; border-bottom: 1px solid #f1f5f9;" onmouseover="this.style.backgroundColor='#e0f2f1'" onmouseout="this.style.backgroundColor='transparent'">💁‍♀️ Receptionist</a>
+                                        <a href="Login.aspx" style="display: block; padding: 12px 18px; color: #00332c; text-decoration: none; font-weight: 600; border-bottom: 1px solid #f1f5f9;" onmouseover="this.style.backgroundColor='#e0f2f1'" onmouseout="this.style.backgroundColor='transparent'">🔬 Lab Technician</a>
+                                        <a href="Login.aspx" style="display: block; padding: 12px 18px; color: #00332c; text-decoration: none; font-weight: 600; border-bottom: 1px solid #f1f5f9;" onmouseover="this.style.backgroundColor='#e0f2f1'" onmouseout="this.style.backgroundColor='transparent'">💊 Pharmacist</a>
+                                        <a href="Login.aspx" style="display: block; padding: 12px 18px; color: #00332c; text-decoration: none; font-weight: 600;" onmouseover="this.style.backgroundColor='#e0f2f1'" onmouseout="this.style.backgroundColor='transparent'">👤 Patient</a>
+                                    </div>
+                                </div>
+                                <a href="~/MyProject/UI_Public/Register.aspx" runat="server" class="btn-teal-solid"><i class="fa-solid fa-user-plus"></i> Register</a>
+                                <a href="~/MyProject/UI_Public/Login.aspx" runat="server" class="btn-teal-solid"><i class="fa-solid fa-user-shield"></i> Login</a>
+                            </div>
+                        </asp:PlaceHolder>
+
+                        <asp:PlaceHolder ID="phAuthNav" runat="server" Visible="false">
+                            <ul class="nav-menu">
+                                <li><a href="~/MyProject/Admin_Portal/Dashboard.aspx" runat="server" class="nav-link"><i class="fa-solid fa-chart-pie"></i> Dashboard</a></li>
+                                
+                                <asp:PlaceHolder ID="phDoctor" runat="server" Visible="false">
+                                    <li class="nav-item">
+                                        <a href="#" class="nav-link"><i class="fa-solid fa-user-md"></i> Clinical Care &nbsp;<i class="fa-solid fa-angle-down" style="font-size:11px;"></i></a>
+                                        <div class="dropdown-menu-box">
+                                            <a href="~/MyProject/Admin_Portal/OpdConsultation.aspx" runat="server">App Registration Console</a>
+                                            <a href="~/MyProject/Admin_Portal/IpdAdmission.aspx" runat="server">IPD Admission Counter</a>
+                                            <a href="~/MyProject/Admin_Portal/DischargeSummary.aspx" runat="server">Discharge Summary</a>
+                                        </div>
+                                    </li>
+                                </asp:PlaceHolder>
+
+                                <asp:PlaceHolder ID="phNurse" runat="server" Visible="false">
+                                    <li class="nav-item">
+                                        <a href="#" class="nav-link"><i class="fa-solid fa-user-nurse"></i> Ward Operations &nbsp;<i class="fa-solid fa-angle-down" style="font-size:11px;"></i></a>
+                                        <div class="dropdown-menu-box">
+                                            <a href="~/MyProject/Admin_Portal/IpdAdmission.aspx" runat="server">IPD Admission Counter</a>
+                                            <a href="~/MyProject/Admin_Portal/BedManagement.aspx" runat="server">Bed & Ward Allocation</a>
+                                            <a href="~/MyProject/Admin_Portal/DischargeSummary.aspx" runat="server">Discharge Summary</a>
+                                        </div>
+                                    </li>
+                                </asp:PlaceHolder>
+
+                                <asp:PlaceHolder ID="phLab" runat="server" Visible="false">
+                                    <li><a href="~/MyProject/Admin_Portal/LaboratoryDesk.aspx" runat="server" class="nav-link"><i class="fa-solid fa-flask"></i> Laboratory Desk</a></li>
+                                </asp:PlaceHolder>
+
+                                <asp:PlaceHolder ID="phPharmacy" runat="server" Visible="false">
+                                    <li class="nav-item">
+                                        <a href="#" class="nav-link"><i class="fa-solid fa-prescription-bottle-medical"></i> Pharmacy Unit &nbsp;<i class="fa-solid fa-angle-down" style="font-size:11px;"></i></a>
+                                        <div class="dropdown-menu-box">
+                                            <a href="~/MyProject/Admin_Portal/PharmacyBilling.aspx" runat="server">Pharmacy Sales Counter</a>
+                                            <a href="~/MyProject/Admin_Portal/PharmacyInventory.aspx" runat="server">Pharmacy Inventory</a>
+                                            <a href="~/MyProject/Admin_Portal/StoreInventory.aspx" runat="server">Surgical Store Supplies</a>
+                                        </div>
+                                    </li>
+                                </asp:PlaceHolder>
+
+                                <asp:PlaceHolder ID="phBillingDesk" runat="server" Visible="false">
+                                    <li class="nav-item">
+                                        <a href="#" class="nav-link"><i class="fa-solid fa-file-invoice-dollar"></i> Finance & Desk &nbsp;<i class="fa-solid fa-angle-down" style="font-size:11px;"></i></a>
+                                        <div class="dropdown-menu-box">
+                                            <a href="~/MyProject/Admin_Portal/PatientRegistration.aspx" runat="server">Patient Registry</a>
+                                            <a href="~/MyProject/Admin_Portal/BillingEngine.aspx" runat="server">Central Billing Ledger</a>
+                                            <a href="~/MyProject/Admin_Portal/InsuranceClaims.aspx" runat="server">Insurance Claims TPA</a>
+                                            <a href="~/MyProject/Admin_Portal/AmbulanceFleet.aspx" runat="server">Ambulance Logistics</a>
+                                        </div>
+                                    </li>
+                                </asp:PlaceHolder>
+
+                                <asp:PlaceHolder ID="phSuperAdmin" runat="server" Visible="false">
+                                    <li class="nav-item">
+                                        <a href="#" class="nav-link"><i class="fa-solid fa-sliders"></i> Master Core &nbsp;<i class="fa-solid fa-angle-down" style="font-size:11px;"></i></a>
+                                        <div class="dropdown-menu-box">
+                                            <a href="~/MyProject/Admin_Portal/PatientRegistration.aspx" runat="server">Patient Registry</a>
+                                            <a href="~/MyProject/Admin_Portal/BedManagement.aspx" runat="server">Bed & Ward Allocation</a>
+                                            <a href="~/MyProject/Admin_Portal/OpdConsultation.aspx" runat="server">OPD Consultation Desk</a>
+                                            <a href="~/MyProject/Admin_Portal/IpdAdmission.aspx" runat="server">IPD Admission Counter</a>
+                                            <a href="~/MyProject/Admin_Portal/LaboratoryDesk.aspx" runat="server">Laboratory Desk</a>
+                                            <a href="~/MyProject/Admin_Portal/DischargeSummary.aspx" runat="server">Discharge Summary</a>
+                                            <a href="~/MyProject/Admin_Portal/BillingEngine.aspx" runat="server">Central Billing Ledger</a>
+                                            <a href="~/MyProject/Admin_Portal/PharmacyInventory.aspx" runat="server">Pharmacy Inventory</a>
+                                            <a href="~/MyProject/Admin_Portal/PharmacyBilling.aspx" runat="server">Pharmacy Sales Counter</a>
+                                            <a href="~/MyProject/Admin_Portal/StoreInventory.aspx" runat="server">Surgical Store Supplies</a>
+                                            <a href="~/MyProject/Admin_Portal/InsuranceClaims.aspx" runat="server">Insurance Claims TPA</a>
+                                            <a href="~/MyProject/Admin_Portal/AmbulanceFleet.aspx" runat="server">Ambulance Logistics</a>
+                                            <a href="~/MyProject/Admin_Portal/StaffHrControl.aspx" runat="server">Staff Roster Control</a>
+                                            <a href="~/MyProject/Admin_Portal/UserRoleManagement.aspx" runat="server">Role Permissions</a>
+                                            <a href="~/MyProject/Admin_Portal/DoctorMaster.aspx" runat="server">Doctor Master Card</a>
+                                            <a href="~/MyProject/Admin_Portal/HospitalSettings.aspx" runat="server">System Core Settings</a>
+                                            <a href="~/MyProject/Admin_Portal/AnalyticsReports.aspx" runat="server">BI Analytics Reports</a>
+                                        </div>
+                                    </li>
+                                </asp:PlaceHolder>
+                            </ul>
+
+                            <div style="display: flex; gap: 14px; align-items: center;">
+                                <div class="status-sync-badge"><div class="sync-dot"></div> Live Sync</div>
+                                <span style="font-weight: 600; font-size: 13px; background: #ffffff; padding: 6px 14px; border-radius: 20px; border: 1px solid #e2e8f0; color: var(--dark-teal);">
+                                    <i class="fa-solid fa-user-check" style="color:var(--primary-teal);"></i> &nbsp;<asp:Label ID="lblUserBadge" runat="server" Text="Staff Node"></asp:Label>
+                                </span>
+                                <asp:LinkButton ID="lnkLogout" runat="server" OnClick="lnkLogout_Click" CssClass="btn-logout-trigger"><i class="fa-solid fa-power-off"></i> Logout</asp:LinkButton>
+                            </div>
+                        </asp:PlaceHolder>
+                    </div>
+                </div>
+            </header>
+        </div>
+
+        <div class="workspace-wrapper">
+            <asp:PlaceHolder ID="phSidebarContainer" runat="server" Visible="false">
+                <div class="sidebar-embedded">
+                    <a href="~/MyProject/Admin_Portal/Dashboard.aspx" runat="server" class="menu-item"><i class="fa-solid fa-chart-pie"></i> Core Dashboard</a>
+
+                    <asp:PlaceHolder ID="phSideDoctor" runat="server" Visible="false">
+                        <a href="~/MyProject/Admin_Portal/OpdConsultation.aspx" runat="server" class="menu-item"><i class="fa-solid fa-stethoscope"></i> OPD Consultation</a>
+                        <a href="~/MyProject/Admin_Portal/IpdAdmission.aspx" runat="server" class="menu-item"><i class="fa-solid fa-bed-pulse"></i> IPD Admission</a>
+                        <a href="~/MyProject/Admin_Portal/DischargeSummary.aspx" runat="server" class="menu-item"><i class="fa-solid fa-file-waveform"></i> Discharge Summary</a>
+                    </asp:PlaceHolder>
+
+                    <asp:PlaceHolder ID="phSideNurse" runat="server" Visible="false">
+                        <a href="~/MyProject/Admin_Portal/IpdAdmission.aspx" runat="server" class="menu-item"><i class="fa-solid fa-bed-pulse"></i> IPD Admission</a>
+                        <a href="~/MyProject/Admin_Portal/BedManagement.aspx" runat="server" class="menu-item"><i class="fa-solid fa-bed"></i> Bed Management</a>
+                        <a href="~/MyProject/Admin_Portal/DischargeSummary.aspx" runat="server" class="menu-item"><i class="fa-solid fa-file-invoice"></i> Discharge Summary</a>
+                    </asp:PlaceHolder>
+
+                    <asp:PlaceHolder ID="phSideLab" runat="server" Visible="false">
+                        <a href="~/MyProject/Admin_Portal/LaboratoryDesk.aspx" runat="server" class="menu-item"><i class="fa-solid fa-flask-vial"></i> Laboratory Desk</a>
+                    </asp:PlaceHolder>
+
+                    <asp:PlaceHolder ID="phSidePharmacy" runat="server" Visible="false">
+                        <a href="~/MyProject/Admin_Portal/PharmacyBilling.aspx" runat="server" class="menu-item"><i class="fa-solid fa-calculator"></i> Pharmacy Billing</a>
+                        <a href="~/MyProject/Admin_Portal/PharmacyInventory.aspx" runat="server" class="menu-item"><i class="fa-solid fa-boxes-stacked"></i> Pharmacy Inventory</a>
+                        <a href="~/MyProject/Admin_Portal/StoreInventory.aspx" runat="server" class="menu-item"><i class="fa-solid fa-warehouse"></i> Store Inventory</a>
+                    </asp:PlaceHolder>
+
+                    <asp:PlaceHolder ID="phSideBillingDesk" runat="server" Visible="false">
+                        <a href="~/MyProject/Admin_Portal/PatientRegistration.aspx" runat="server" class="menu-item"><i class="fa-solid fa-address-book"></i> Patient Intake</a>
+                        <a href="~/MyProject/Admin_Portal/BillingEngine.aspx" runat="server" class="menu-item"><i class="fa-solid fa-calculator"></i> Billing Ledger</a>
+                        <a href="~/MyProject/Admin_Portal/InsuranceClaims.aspx" runat="server" class="menu-item"><i class="fa-solid fa-shield-halved"></i> Insurance Claims</a>
+                        <a href="~/MyProject/Admin_Portal/AmbulanceFleet.aspx" runat="server" class="menu-item"><i class="fa-solid fa-truck-medical"></i> Ambulance Fleet</a>
+                    </asp:PlaceHolder>
+
+                    <asp:PlaceHolder ID="phSideSuperAdmin" runat="server" Visible="false">
+                        <a href="~/MyProject/Admin_Portal/PatientRegistration.aspx" runat="server" class="menu-item"><i class="fa-solid fa-address-book"></i> Patient Intake</a>
+                        <a href="~/MyProject/Admin_Portal/DoctorMaster.aspx" runat="server" class="menu-item"><i class="fa-solid fa-user-doctor"></i> Doctor Master</a>
+                        <a href="~/MyProject/Admin_Portal/OpdConsultation.aspx" runat="server" class="menu-item"><i class="fa-solid fa-stethoscope"></i> OPD Consultation</a>
+                        <a href="~/MyProject/Admin_Portal/IpdAdmission.aspx" runat="server" class="menu-item"><i class="fa-solid fa-bed-pulse"></i> IPD Admission</a>
+                        <a href="~/MyProject/Admin_Portal/BedManagement.aspx" runat="server" class="menu-item"><i class="fa-solid fa-bed"></i> Bed Management</a>
+                        <a href="~/MyProject/Admin_Portal/DischargeSummary.aspx" runat="server" class="menu-item"><i class="fa-solid fa-file-invoice-dollar"></i> Discharge Summary</a>
+                        <a href="~/MyProject/Admin_Portal/PharmacyBilling.aspx" runat="server" class="menu-item"><i class="fa-solid fa-file-invoice-dollar"></i> Pharmacy Billing</a>
+                        <a href="~/MyProject/Admin_Portal/PharmacyInventory.aspx" runat="server" class="menu-item"><i class="fa-solid fa-boxes-stacked"></i> Pharmacy Inventory</a>
+                        <a href="~/MyProject/Admin_Portal/StoreInventory.aspx" runat="server" class="menu-item"><i class="fa-solid fa-warehouse"></i> Store Inventory</a>
+                        <a href="~/MyProject/Admin_Portal/LaboratoryDesk.aspx" runat="server" class="menu-item"><i class="fa-solid fa-flask-vial"></i> Laboratory Desk</a>
+                        <a href="~/MyProject/Admin_Portal/AmbulanceFleet.aspx" runat="server" class="menu-item"><i class="fa-solid fa-truck-medical"></i> Ambulance Fleet</a>
+                        <a href="~/MyProject/Admin_Portal/BillingEngine.aspx" runat="server" class="menu-item"><i class="fa-solid fa-calculator"></i> Billing Ledger</a>
+                        <a href="~/MyProject/Admin_Portal/AnalyticsReports.aspx" runat="server" class="menu-item"><i class="fa-solid fa-chart-line"></i> Analytics Reports</a>
+                        <a href="~/MyProject/Admin_Portal/StaffHrControl.aspx" runat="server" class="menu-item"><i class="fa-solid fa-users-gear"></i> Staff HR Control</a>
+                        <a href="~/MyProject/Admin_Portal/HospitalSettings.aspx" runat="server" class="menu-item"><i class="fa-solid fa-sliders"></i> Hospital Settings</a>
+                        <a href="~/MyProject/Admin_Portal/InsuranceClaims.aspx" runat="server" class="menu-item"><i class="fa-solid fa-shield-halved"></i> Insurance Claims</a>
+                        <a href="~/MyProject/Admin_Portal/UserRoleManagement.aspx" runat="server" class="menu-item"><i class="fa-solid fa-user-lock"></i> User Roles</a>
+                    </asp:PlaceHolder>
+                </div>
+            </asp:PlaceHolder>
+
+            <main class="main-body-container">
+                <asp:ContentPlaceHolder ID="MainContent" runat="server"></asp:ContentPlaceHolder>
+            </main>
+        </div>
+
+        <footer class="hms-footer">
+            <div class="footer-inner-grid">
+                <div class="footer-col">
+                    <a href="#" class="logo-area" style="margin-bottom: 20px; color: white;">
+                        <div class="logo-badge-icon" style="background:var(--primary-teal);"><i class="fa-solid fa-house-medical-circle-check"></i></div>
+                        Care<span>Pulse</span>
+                    </a>
+                    <p>Advanced digital healthcare administration framework engineered for clinical precision.</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Public Portals</h4>
+                    <ul class="footer-links-tray">
+                        <li><a href="~/MyProject/UI_Public/Home.aspx" runat="server">Main Overview</a></li>
+                        <li><a href="~/MyProject/UI_Public/Specialities.aspx" runat="server">Departments</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Internal Units</h4>
+                    <ul class="footer-links-tray">
+                        <li><a href="~/MyProject/UI_Public/Login.aspx" runat="server">Staff Login</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Contacts</h4>
+                    <ul class="footer-links-tray">
+                        <li><a href="https://maps.google.com" target="_blank"><i class="fa-solid fa-map-location-dot"></i> Plot 12, Sec 62, Noida</a></li>
+                        <li><a href="tel:+911204445566"><i class="fa-solid fa-phone-flip"></i> +91 (120) 444-5566</a></li>
+                        <li><a href="mailto:support@carepulse.com"><i class="fa-solid fa-envelope-open-text"></i> support@carepulse.com</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-copyright-strip">
+                <div>&copy; <%: DateTime.Now.Year %> CarePulse HMS Enterprise. All Rights Reserved.</div>
+            </div>
+        </footer>
+    </form>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        AOS.init({ duration: 900, once: true });
+        
+        function handleSearchSelection(inputElement) {
+            let val = inputElement.value.trim();
+            if (val !== "") {
+                window.location.href = '<%= ResolveUrl("~/MyProject/UI_Public/Home.aspx") %>?spec=' + encodeURIComponent(val) + '#specialities-section';
+                inputElement.value = '';
+            }
+        }
+
+        function firePremiumAlert(title, message, type) {
+            Swal.fire({ title: title, text: message, icon: type, confirmButtonColor: '#00776b' });
+        }
+        function toggleDashboardMenu(event) {
+            event.preventDefault();
+            var menu = document.getElementById("dashboardMenu");
+            menu.style.display = menu.style.display === "none" || menu.style.display === "" ? "block" : "none";
+        }
+        document.addEventListener("click", function (event) {
+            var menu = document.getElementById("dashboardMenu");
+            if (!event.target.closest('.dashboard-dropdown')) {
+                if (menu) menu.style.display = "none";
+            }
+        });
+    </script>
+</body>
+</html>
